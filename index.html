@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swiggy Campus Menu — Prototype</title>
+<meta name="claude:search" content="A clickable concept prototype of a campus meal pre-order feature in a food delivery app. A phone shows a daily menu with illustrated dishes, cutoff countdown, batch progress, cart, bill details, map tracking and OTP pickup, beside kitchen and canteen hub dashboards. Demo controls move a lunch slot through each stage. Orange and white food app mock-up.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--or:#FC8019;--orD:#B04E05;--gr:#1BA672;--grD:#0E7A51;--ink:#02060C;--ink2:#3D4046;--mute:#686B78;--line:#E9E9EB;--bg:#F0F0F5;--card:#FFFFFF;--soft:#FFF1E6;--red:#E43B4F}
+*{box-sizing:border-box;min-width:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{margin:0;font-family:'Plus Jakarta Sans',Arial,sans-serif;color:var(--ink);background:#14161A;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+h1,h2,h3,h4,p{margin:0}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 32px;color:#fff;border-bottom:1px solid #262A31;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:40px;height:40px;border-radius:12px;background:var(--or);display:grid;place-items:center}
+.brand h1{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.brand p{font-size:13px;color:#A4A8B0}
+.stages{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.stg{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#7A7F88;padding:7px 12px;border-radius:999px;background:#1E2228}
+.stg i{width:8px;height:8px;border-radius:50%;background:#3A3F47}
+.stg.done{color:#C9CCD2}.stg.done i{background:var(--gr)}
+.stg.now{color:#fff;background:#2A2016}.stg.now i{background:var(--or);box-shadow:0 0 0 4px rgba(252,128,25,.25)}
+.stage{display:flex;gap:40px;justify-content:center;align-items:flex-start;padding:32px 24px 16px;flex-wrap:wrap}
+</style>
+<header class="top">
+  <div class="brand">
+    <div class="mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2c-4 0-7 3-7 7 0 5 7 13 7 13s7-8 7-13c0-4-3-7-7-7z" fill="#fff"/><circle cx="12" cy="9" r="2.6" fill="#FC8019"/></svg></div>
+    <div><h1>Swiggy Campus Menu</h1><p>Concept prototype · Food for Thought 2.0 · not an official Swiggy app</p></div>
+  </div>
+  <div class="stages" id="stages" aria-live="polite"></div>
+</header>
+
+<style>
+.phone{width:392px;height:820px;background:#000;border-radius:54px;padding:12px;box-shadow:0 0 0 2px #2B2F36,0 30px 80px rgba(0,0,0,.55);flex-shrink:0;position:relative}
+.screen{width:100%;height:100%;background:var(--card);border-radius:44px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:110px;height:30px;background:#000;border-radius:20px;z-index:5}
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:14px 28px 6px;font-size:14px;font-weight:700;height:44px;flex-shrink:0}
+.view{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;scrollbar-width:none}
+.view::-webkit-scrollbar{display:none}
+.nav{display:flex;border-top:1px solid var(--line);background:#fff;padding:8px 6px 18px;flex-shrink:0}
+.nav div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--mute)}
+.nav .on{color:var(--or)}
+.nav svg{width:22px;height:22px}
+/* home */
+.loc{display:flex;align-items:flex-start;justify-content:space-between;padding:6px 16px 12px}
+.loc h2{font-size:18px;font-weight:800;display:flex;align-items:center;gap:6px}
+.loc p{font-size:13px;color:var(--mute);margin-top:2px;padding-left:24px}
+.ava{width:38px;height:38px;border-radius:50%;background:#2B2F36;color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px}
+.search{margin:0 16px 14px;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:14px;color:var(--mute);box-shadow:0 2px 10px rgba(2,6,12,.05)}
+.hero{margin:0 16px;border-radius:22px;background:linear-gradient(135deg,#FC8019 0%,#FF5A1F 100%);color:#fff;padding:18px 18px 16px;position:relative;overflow:hidden;min-height:168px}
+.hero small{font-size:11px;font-weight:800;letter-spacing:.14em;opacity:.9}
+.hero h3{font-size:22px;font-weight:800;line-height:1.15;margin:6px 0 10px;width:190px}
+.hero .chip{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.22);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800}
+.hero .art{position:absolute;right:-18px;bottom:-22px;width:170px;height:170px}
+.batch{margin:14px 16px 6px;border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.batch .r{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.batch b{font-size:14px;font-weight:800}
+.batch span{font-size:12px;color:var(--mute);font-weight:600}
+.faces{display:flex}.faces i{width:24px;height:24px;border-radius:50%;border:2px solid #fff;margin-left:-7px;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;font-style:normal}
+.prog{height:8px;border-radius:99px;background:#F1F1F3;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#FC8019,#FF5A1F);border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.prog.full i{background:linear-gradient(90deg,#1BA672,#0E7A51)}
+.unlock{font-size:12px;font-weight:700;color:var(--grD)}
+.sec{padding:18px 16px 4px;display:flex;justify-content:space-between;align-items:baseline}
+.sec h3{font-size:18px;font-weight:800;letter-spacing:-.01em}
+.sec span{font-size:12px;color:var(--mute);font-weight:600}
+.dish{display:flex;gap:14px;padding:16px;border-bottom:1px dashed #E2E2E7}
+.dish .txt{flex:1}
+.vg{width:15px;height:15px;border:1.5px solid var(--gr);border-radius:3px;display:inline-grid;place-items:center;vertical-align:-2px}
+.vg::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--gr)}
+.vg.nv{border-color:var(--red)}.vg.nv::after{border-radius:0;width:0;height:0;background:none;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:7px solid var(--red)}
+.best{font-size:11px;font-weight:800;color:#E4572E;margin-left:6px}
+.dish h4{font-size:16px;font-weight:800;margin:6px 0 3px;line-height:1.25}
+.dish .pr{font-size:15px;font-weight:700}
+.dish .pr s{color:var(--mute);font-weight:500;font-size:13px;margin-right:4px}
+.rt{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:var(--grD);margin-top:6px}
+.rt em{font-style:normal;color:var(--mute);font-weight:600}
+.dish .ds{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.4}
+.dish .kn{font-size:12px;color:var(--ink2);font-weight:700;margin-top:6px}
+.pic{width:132px;flex-shrink:0;position:relative;padding-bottom:18px}
+.img{width:132px;height:132px;border-radius:18px;overflow:hidden}
+.img svg{width:100%;height:100%;display:block}
+.addb{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:110px;height:40px;background:#fff;border:1px solid #E2E2E7;border-radius:10px;color:var(--gr);font-weight:800;font-size:17px;box-shadow:0 3px 10px rgba(2,6,12,.12);display:flex;align-items:center;justify-content:center;gap:0}
+.addb:disabled{color:#B5B7BE;cursor:not-allowed}
+.addb.qty{justify-content:space-between;padding:0 12px}
+.vote{margin:8px 16px;display:block;width:calc(100% - 32px);text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative;overflow:hidden;font-size:14px;font-weight:700}
+.vote .f{position:absolute;inset:0 auto 0 0;background:var(--soft);transition:width .5s}
+.vote span{position:relative}
+.vote .pc{float:right;color:var(--orD);font-weight:800}
+.vote.me{border-color:var(--or)}
+.closed{margin:10px 16px;background:#F7F7FA;border-radius:14px;padding:12px 14px;font-size:13px;font-weight:600;color:var(--ink2)}
+.cartbar{position:sticky;bottom:0;margin:12px 12px 10px;background:var(--gr);color:#fff;border:0;border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px;width:calc(100% - 24px);box-shadow:0 8px 20px rgba(27,166,114,.35);animation:up .35s ease-out}
+.cartbar small{display:block;font-size:11px;font-weight:600;opacity:.9}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.pad{height:12px}
+</style>
+
+<style>
+/* cart */
+.bar{display:flex;align-items:center;gap:12px;padding:6px 16px 12px;border-bottom:1px solid var(--line)}
+.bk{width:36px;height:36px;border-radius:50%;border:0;background:#F2F2F5;display:grid;place-items:center;font-size:18px;font-weight:800}
+.bar h3{font-size:17px;font-weight:800}.bar p{font-size:12px;color:var(--mute);font-weight:600}
+.grey{background:#F2F2F5;padding:12px 0 16px;min-height:100%}
+.box{background:#fff;border-radius:18px;margin:12px 14px 0;padding:14px}
+.item{display:flex;gap:12px;align-items:center}
+.item .mini{width:52px;height:52px;border-radius:12px;overflow:hidden;flex-shrink:0}
+.item h4{font-size:15px;font-weight:800}.item p{font-size:12px;color:var(--mute);font-weight:600}
+.item .q{margin-left:auto;white-space:nowrap;border:1px solid #E2E2E7;border-radius:10px;padding:6px 10px;color:var(--gr);font-weight:800;font-size:14px}
+.item .amt{font-weight:800;font-size:15px;margin-left:10px}
+.save{margin:12px 14px 0;border-radius:14px;background:linear-gradient(90deg,#E5F7EF,#F2FBF7);color:var(--grD);font-weight:800;font-size:13px;padding:12px 14px;display:flex;gap:8px;align-items:center}
+.row{display:flex;gap:12px;align-items:flex-start}
+.ic{width:36px;height:36px;border-radius:10px;background:var(--soft);display:grid;place-items:center;flex-shrink:0}
+.row h4{font-size:14px;font-weight:800}.row p{font-size:12px;color:var(--mute);margin-top:2px;font-weight:500;line-height:1.4}
+.hr{height:1px;background:var(--line);margin:12px 0}
+.bill h4{font-size:15px;font-weight:800;margin-bottom:10px}
+.bl{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);padding:5px 0;font-weight:500}
+.bl .fr{color:var(--grD);font-weight:800}.bl s{color:var(--mute);margin-right:6px}
+.bl.t{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-weight:800;color:var(--ink);font-size:15px}
+.paybar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 14px 12px;display:flex;align-items:center;gap:12px}
+.paybar .u{font-size:11px;color:var(--mute);font-weight:700}.paybar .u b{display:block;color:var(--ink);font-size:14px}
+.paybtn{flex:1;background:var(--gr);color:#fff;border:0;border-radius:14px;padding:14px;font-weight:800;font-size:16px;display:flex;justify-content:space-between}
+.paybtn:disabled{background:#B5B7BE}
+/* track */
+.mapw{position:relative;height:250px;background:#EAF2E4;overflow:hidden}
+.mapw svg{width:100%;height:100%;display:block}
+.mback{position:absolute;top:10px;left:14px;width:36px;height:36px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 8px rgba(0,0,0,.15);font-weight:800;font-size:18px}
+.rider{transition:transform 1.6s cubic-bezier(.4,0,.2,1)}
+.tcard{background:#fff;border-radius:24px 24px 0 0;margin-top:-22px;position:relative;padding:18px 16px 12px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--grD);background:#E5F7EF;border-radius:999px;padding:5px 10px}
+.tag.or{color:var(--orD);background:var(--soft)}
+.tcard h2{font-size:22px;font-weight:800;margin:10px 0 2px;letter-spacing:-.01em}
+.tcard .eta{font-size:14px;color:var(--mute);font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:14px 0 4px}
+.seg i{height:5px;border-radius:9px;background:#E9E9EB}
+.seg i.d{background:var(--gr)}.seg i.n{background:linear-gradient(90deg,var(--gr) 50%,#E9E9EB 50%)}
+.tl{list-style:none;padding:0;margin:12px 0 0}
+.tl li{display:flex;gap:12px;padding:8px 0;align-items:center}
+.tl .c{width:26px;height:26px;border-radius:50%;background:#F2F2F5;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0}
+.tl .d .c{background:var(--gr)}.tl .n .c{background:var(--or)}
+.tl b{font-size:14px;font-weight:700;display:block}.tl small{font-size:12px;color:var(--mute);font-weight:500}
+.tl li:not(.d):not(.n) b{color:#9A9CA5}
+.otp{margin:14px 0 4px;border-radius:20px;background:#02060C;color:#fff;padding:16px;text-align:center}
+.otp p{font-size:12px;color:#B5B7BE;font-weight:600}
+.dg{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.dg span{width:48px;height:58px;border-radius:12px;background:#1E2228;display:grid;place-items:center;font-size:28px;font-weight:800;color:var(--or)}
+.ok{margin:14px 0 4px;border-radius:18px;background:#E5F7EF;color:var(--grD);padding:16px;text-align:center;font-weight:800}
+.cta{display:block;width:100%;border:0;border-radius:14px;background:var(--or);color:#fff;font-weight:800;font-size:16px;padding:14px;margin-top:12px}
+.cta.g{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.stars{display:flex;gap:10px;justify-content:center;margin:16px 0 8px}
+.stars button{border:0;background:none;padding:0}
+.stars svg{width:40px;height:40px}
+.cash{margin-top:14px;border-radius:18px;padding:16px;background:linear-gradient(135deg,#FC8019,#FF5A1F);color:#fff;display:flex;gap:12px;align-items:center}
+.cash b{font-size:22px;font-weight:800;display:block}.cash span{font-size:13px;font-weight:600;opacity:.95}
+</style>
+
+<main class="stage">
+  <section class="phone" aria-label="Student app">
+    <div class="screen">
+      <div class="notch" aria-hidden="true"></div>
+      <div class="sbar"><span>12:00</span><span aria-hidden="true">●●●  5G  ▮</span></div>
+      <div class="view" id="view"></div>
+      <nav class="nav" id="nav" aria-hidden="true"></nav>
+    </div>
+  </section>
+
+<style>
+.side{width:min(600px,100%);display:flex;flex-direction:column;gap:18px}
+.pn{background:#fff;border-radius:24px;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.tabs{display:flex;gap:6px;background:#F2F2F5;border-radius:14px;padding:4px;margin-bottom:16px}
+.tabs button{flex:1;border:0;background:none;border-radius:10px;padding:10px;font-weight:800;font-size:14px;color:var(--mute)}
+.tabs button[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(2,6,12,.1)}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.ph h2{font-size:19px;font-weight:800}.ph p{font-size:13px;color:var(--mute);font-weight:600;margin-top:2px}
+.live{font-size:12px;font-weight:800;color:var(--grD);background:#E5F7EF;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.live.or{color:var(--orD);background:var(--soft)}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.k{border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.k b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.k span{font-size:12px;color:var(--mute);font-weight:600}
+.k.hot{background:var(--soft);border-color:#FFD9B8}.k.hot b{color:var(--orD)}
+.ql{display:flex;flex-direction:column;gap:8px}
+.qr{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:8px 12px 8px 8px}
+.qr .mini{width:44px;height:44px;border-radius:10px;overflow:hidden}
+.qr h4{font-size:14px;font-weight:800}.qr p{font-size:12px;color:var(--mute);font-weight:600}
+.qr .n{font-size:20px;font-weight:800}
+.qr.me{border-color:var(--or);background:#FFFAF5}
+.qbar{height:6px;border-radius:9px;background:#F2F2F5;margin-top:6px;overflow:hidden}.qbar i{display:block;height:100%;background:var(--or)}
+.act{margin-top:14px;width:100%;border:0;border-radius:14px;background:var(--or);color:#fff;font-weight:800;font-size:15px;padding:13px}
+.act:disabled{background:#F2F2F5;color:var(--mute);cursor:default}
+.wait{border:1px dashed #D5D6DB;border-radius:16px;padding:18px;text-align:center;font-size:14px;color:var(--mute);font-weight:600}
+.oin{display:flex;gap:8px;margin-bottom:8px}
+.oin input{flex:1;font:inherit;font-size:20px;font-weight:800;letter-spacing:8px;padding:11px 14px;border:1.5px solid var(--line);border-radius:14px}
+.oin button{border:0;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;padding:0 18px}
+.msg{min-height:20px;font-size:13px;font-weight:800;margin-bottom:6px}
+.ol{max-height:262px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
+.or{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:13px;font-weight:600;color:var(--ink2)}
+.or b{color:var(--ink);font-weight:800;margin-right:8px}
+.or.me{border-color:var(--or);background:#FFFAF5}
+.st{font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;background:#F2F2F5;color:var(--mute)}
+.st.y{background:#E5F7EF;color:var(--grD)}
+.demo{background:#1E2228;border:1px solid #2B2F36;border-radius:24px;padding:18px 22px;color:#C9CCD2}
+.demo h3{color:#fff;font-size:15px;font-weight:800}
+.demo p{font-size:13px;margin:4px 0 12px;font-weight:500;line-height:1.5}
+.demo .b{display:flex;gap:8px;flex-wrap:wrap}
+.demo button{border:1px solid #3A3F47;background:#2B2F36;color:#fff;border-radius:12px;padding:10px 14px;font-weight:800;font-size:13px}
+.demo button.h{background:var(--or);border-color:var(--or)}
+.note{color:#7A7F88;font-size:12px;text-align:center;padding:4px 24px 28px;font-weight:500}
+.hide{display:none}
+</style>
+  <section class="side">
+    <div class="pn">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tK" aria-selected="true">Cloud kitchen</button>
+        <button role="tab" id="tH" aria-selected="false">Canteen hub</button>
+      </div>
+      <div id="kit"></div>
+      <div id="hub" class="hide"></div>
+    </div>
+    <div class="demo">
+      <h3>Demo controls</h3>
+      <p>Drive the lunch slot for the walkthrough video. The student app, kitchen and hub update together.</p>
+      <div class="b">
+        <button class="h" id="bNext">Next step ▸</button>
+        <button id="bFr">+6 orders from friends</button>
+        <button id="bRe">Reset demo</button>
+      </div>
+    </div>
+  </section>
+</main>
+<p class="note">Kitchens, dishes, prices and order counts are sample data. Food artwork is illustrative.</p>
+
+<script>
+{
+const STG=[
+ {n:'Ordering open',h:'Order before the cutoff',s:'Pre-order closes at 10:00 AM'},
+ {n:'Cutoff locked',h:'Order confirmed',s:'Kitchen has the exact count'},
+ {n:'Cooking',h:'Your lunch is being cooked',s:'Cooked fresh for this batch'},
+ {n:'On the way',h:'Batch is on the way',s:'One rider, the whole slot'},
+ {n:'At the hub',h:'Ready at the canteen',s:'Show your OTP at the counter'}];
+const BONUS=40, MYOTP='4827';
+const BGS=['#FFF3E4','#FDEBD6','#FBE6DA','#EAF4E1'];
+
+/* illustrated food, top-down */
+function food(k){
+ const w=(c)=>`<svg viewBox="0 0 132 132" aria-hidden="true"><rect width="132" height="132" fill="${BGS[k]}"/>${c}</svg>`;
+ if(k===0) return w(`<path d="M10 70 C 12 25, 70 6, 122 30 C 130 70, 100 122, 40 120 C 18 112, 8 92, 10 70Z" fill="#3E9A3A"/><path d="M18 70 C 30 45, 70 25, 118 34" stroke="#2D7A2B" stroke-width="2" fill="none"/>
+ <ellipse cx="62" cy="78" rx="26" ry="20" fill="#FBFAF4"/><circle cx="55" cy="74" r="2" fill="#EDEAD9"/><circle cx="66" cy="82" r="2" fill="#EDEAD9"/><circle cx="70" cy="72" r="2" fill="#EDEAD9"/>
+ <circle cx="98" cy="52" r="13" fill="#D7D9DC"/><circle cx="98" cy="52" r="10" fill="#C8741E"/><circle cx="95" cy="49" r="2.5" fill="#E9A24A"/>
+ <circle cx="100" cy="82" r="12" fill="#D7D9DC"/><circle cx="100" cy="82" r="9" fill="#C93A24"/>
+ <circle cx="40" cy="44" r="12" fill="#D7D9DC"/><circle cx="40" cy="44" r="9" fill="#F6F3EA"/>
+ <circle cx="70" cy="40" r="10" fill="#E7C24A"/><circle cx="67" cy="38" r="1.6" fill="#7DB342"/><circle cx="73" cy="42" r="1.6" fill="#7DB342"/><circle cx="70" cy="36" r="1.4" fill="#C0392B"/>
+ <circle cx="36" cy="92" r="15" fill="#EBC98C"/><circle cx="32" cy="88" r="1.5" fill="#C9A05E"/><circle cx="40" cy="96" r="1.5" fill="#C9A05E"/>`);
+ if(k===1) return w(`<circle cx="66" cy="66" r="56" fill="#C9CCD1"/><circle cx="66" cy="66" r="50" fill="#E4E6EA"/>
+ <circle cx="44" cy="44" r="14" fill="#B8BBC1"/><circle cx="44" cy="44" r="11" fill="#E8B530"/><circle cx="41" cy="41" r="2" fill="#F3D27A"/>
+ <circle cx="80" cy="38" r="14" fill="#B8BBC1"/><circle cx="80" cy="38" r="11" fill="#7A3B1C"/><circle cx="80" cy="38" r="5" fill="#F5F0E6" opacity=".55"/>
+ <circle cx="94" cy="70" r="14" fill="#B8BBC1"/><circle cx="94" cy="70" r="11" fill="#E0662A"/><rect x="89" y="65" width="5" height="5" rx="1" fill="#FFF2D9"/><rect x="95" y="71" width="5" height="5" rx="1" fill="#FFF2D9"/>
+ <ellipse cx="48" cy="82" rx="20" ry="16" fill="#D9A55A"/><ellipse cx="54" cy="86" rx="20" ry="16" fill="#E8BC74"/><circle cx="50" cy="83" r="2" fill="#B07A36"/><circle cx="60" cy="90" r="2" fill="#B07A36"/>
+ <ellipse cx="82" cy="98" rx="16" ry="10" fill="#FBF8EF"/><circle cx="78" cy="96" r="1.4" fill="#C9A05E"/><circle cx="86" cy="100" r="1.4" fill="#C9A05E"/>`);
+ if(k===2) return w(`<circle cx="66" cy="66" r="56" fill="#5A2E16"/><circle cx="66" cy="66" r="49" fill="#F1C66A"/>
+ <path d="M30 60 Q 50 40 72 52 T 104 56 Q 96 90 66 100 Q 36 96 30 60Z" fill="#FAF3DC"/>
+ ${[[42,50],[58,44],[84,58],[50,76],[74,82],[92,76],[64,64],[38,70]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#E59A2B"/>`).join('')}
+ <ellipse cx="54" cy="58" rx="13" ry="10" fill="#9B4A1C" transform="rotate(-20 54 58)"/><ellipse cx="80" cy="76" rx="12" ry="9" fill="#A6521F" transform="rotate(25 80 76)"/>
+ <ellipse cx="84" cy="46" rx="10" ry="12" fill="#FFFFFF"/><circle cx="84" cy="47" r="5.5" fill="#F4B323"/>
+ <path d="M40 86 q6 -8 12 0 q-6 4 -12 0z" fill="#3E9A3A"/><path d="M70 40 q6 -8 12 0 q-6 4 -12 0z" fill="#3E9A3A"/><circle cx="96" cy="94" r="9" fill="#F6F3EA" stroke="#D7D9DC" stroke-width="3"/>`);
+ return w(`<circle cx="66" cy="66" r="54" fill="#F2EADB"/><circle cx="66" cy="66" r="47" fill="#C9A469"/>
+ ${[[48,48],[56,56],[44,60],[60,44],[52,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.2" fill="#B08A4E"/>`).join('')}
+ <path d="M66 66 L 113 66 A47 47 0 0 1 66 113Z" fill="#E7B23C"/>
+ <path d="M66 66 L 66 113 A47 47 0 0 1 19 66Z" fill="#6FAE45"/><circle cx="40" cy="80" r="5" fill="#E2483B"/><circle cx="52" cy="94" r="5" fill="#E2483B"/><circle cx="34" cy="94" r="3" fill="#F4F0E4"/>
+ <path d="M66 66 L 66 19 A47 47 0 0 1 113 66Z" fill="#8FC163"/><ellipse cx="86" cy="44" rx="5" ry="3" fill="#F7EBC6"/><ellipse cx="96" cy="54" rx="5" ry="3" fill="#F7EBC6"/><ellipse cx="80" cy="56" rx="5" ry="3" fill="#F7EBC6"/>
+ <circle cx="86" cy="88" r="2" fill="#C47E14"/><circle cx="94" cy="80" r="2" fill="#C47E14"/>`);
+}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const $=id=>document.getElementById(id);
+let S;
+
+function fresh(){
+ S={stage:0,cut:14*60+32,scr:'home',inCart:null,my:null,rating:0,voted:null,fee:0,tab:'k',
+  dishes:[
+   {id:0,name:'South Indian Meals',kit:"Amma's Kitchen",price:99,mrp:140,veg:true,r:4.4,rc:'1.2K',n:14,d:'Rice, sambar, rasam, poriyal, curd and appalam',best:true},
+   {id:1,name:'North Indian Thali',kit:'Dilli Rasoi',price:109,mrp:150,veg:true,r:4.2,rc:'860',n:9,d:'2 phulkas, dal makhani, paneer masala, jeera rice'},
+   {id:2,name:'Chicken Biryani Box',kit:'Chennai Biryani Co.',price:119,mrp:170,veg:false,r:4.5,rc:'2.1K',n:8,d:'Seeraga samba biryani, raita and boiled egg'},
+   {id:3,name:'Millet Power Bowl',kit:'Green Bowl',price:79,mrp:110,veg:true,r:4.1,rc:'340',n:3,d:'Foxtail millet, dal, sprouts and tomato salad'}],
+  votes:[{n:'Paneer butter masala thali',v:41},{n:'Hyderabadi veg biryani',v:33},{n:'Kerala fish meals',v:26}],
+  orders:[]};
+ let i=1; S.dishes.forEach(d=>{for(let c=0;c<d.n;c++){S.orders.push(mk(i++,d.id,false))}});
+}
+function mk(i,dish,me){return{id:'L-'+String(i).padStart(3,'0'),dish,otp:me?MYOTP:String(1000+(i*7919)%9000),done:false,me}}
+const tot=()=>S.dishes.reduce((a,d)=>a+d.n,0);
+
+function stages(){
+ $('stages').innerHTML=STG.map((s,i)=>`<span class="stg ${i<S.stage?'done':i===S.stage?'now':''}"><i></i>${s.n}</span>`).join('');
+}
+
+function navHTML(){
+ const ic={h:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',c:'<path d="M4 10h16l-1.5 9h-13z M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',d:'<path d="M5 4v16M5 4c3 0 3 6 0 6M15 4v16M12 4v5a3 3 0 0 0 6 0V4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',a:'<circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
+ return [['h','Home',0],['c','Campus',1],['d','Dineout',0],['a','Account',0]].map(([k,l,on])=>`<div class="${on?'on':''}"><svg viewBox="0 0 24 24">${ic[k]}</svg>${l}</div>`).join('');
+}
+
+function batchHTML(){
+ const t=tot(),p=Math.min(100,t/BONUS*100),full=t>=BONUS;
+ const cols=['#FC8019','#1BA672','#5B6CF0','#E43B4F'];
+ return `<div class="batch"><div class="r"><div><b>Lunch batch · ${t} meals</b><br><span>${full?'Bonus unlocked for everyone':(BONUS-t)+' more orders unlock ₹10 back'}</span></div>
+ <div class="faces" aria-hidden="true">${['AK','RS','PM','+'].map((x,i)=>`<i style="background:${cols[i]}">${x}</i>`).join('')}</div></div>
+ <div class="prog ${full?'full':''}" role="progressbar" aria-label="Batch progress" aria-valuemin="0" aria-valuemax="${BONUS}" aria-valuenow="${t}"><i style="width:${p}%"></i></div>
+ ${full?'<span class="unlock">✓ ₹10 Swiggy cash for everyone in this slot</span>':''}</div>`;
+}
+
+function home(){
+ const open=S.stage===0, mine=S.my;
+ let h=`<div class="loc"><div><h2><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2c-4 0-7 3-7 7 0 5 7 13 7 13s7-8 7-13c0-4-3-7-7-7z" fill="#FC8019"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>Amrita Chennai ▾</h2><p>Main Canteen Hub · Academic Block</p></div><div class="ava">C</div></div>
+ <div class="search"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="#686B78" stroke-width="2"/><path d="M16 16l5 5" stroke="#686B78" stroke-width="2" stroke-linecap="round"/></svg>Search “thali”</div>
+ <div class="hero"><small>CAMPUS MENU · LUNCH</small><h3>Hot lunch at the break bell</h3>
+ <span class="chip">${open?'⏱ Order in <b id="cd">'+fmt(S.cut)+'</b>':'🔒 Cutoff passed'}</span>
+ <div class="art" aria-hidden="true" style="border-radius:50%;overflow:hidden;border:6px solid rgba(255,255,255,.35)">${food(1)}</div></div>
+ ${batchHTML()}
+ <div class="sec"><h3>Today’s lunch</h3><span>Ready 12:40 PM · ₹0 delivery</span></div>`;
+ h+=S.dishes.map(d=>{
+  const isMine=mine&&mine.id===d.id;
+  const btn=isMine?`<button class="addb qty" disabled aria-label="1 in cart"><span>−</span>1<span>+</span></button>`
+   :`<button class="addb" data-add="${d.id}" ${(!open||mine)?'disabled':''}>ADD</button>`;
+  return `<div class="dish"><div class="txt"><span class="vg ${d.veg?'':'nv'}" role="img" aria-label="${d.veg?'Veg':'Non-veg'}"></span>${d.best?'<span class="best">★ Bestseller</span>':''}
+  <h4>${esc(d.name)}</h4><div class="pr"><s>₹${d.mrp}</s>₹${d.price}</div>
+  <div class="rt">★ ${d.r} <em>(${d.rc})</em></div><div class="kn">${esc(d.kit)}</div><p class="ds">${esc(d.d)}</p></div>
+  <div class="pic"><div class="img">${food(d.id)}</div>${btn}</div></div>`}).join('');
+ if(!open&&!mine) h+=`<div class="closed">Today’s lunch cutoff has passed. Dinner orders open at 2:00 PM.</div>`;
+ const sum=S.votes.reduce((a,v)=>a+v.v,0);
+ h+=`<div class="sec"><h3>Vote: tomorrow’s special</h3><span>${S.voted===null?'Tap to vote':'Thanks!'}</span></div>`+
+  S.votes.map((v,i)=>{const p=Math.round(v.v/sum*100);return `<button class="vote ${S.voted===i?'me':''}" data-vote="${i}" ${S.voted!==null?'disabled':''}><span class="f" style="width:${S.voted!==null?p:0}%"></span><span>${esc(v.n)}</span>${S.voted!==null?`<span class="pc">${p}%</span>`:''}</button>`}).join('');
+ h+='<div class="pad"></div>';
+ if(S.inCart&&!mine) h+=`<button class="cartbar" data-go="cart"><span>1 item | ₹${S.inCart.price}<small>Extra charges: none · campus batch</small></span><span>View Cart ▸</span></button>`;
+ if(mine) h+=`<button class="cartbar" data-go="track"><span>Lunch ordered<small>${STG[S.stage].n}</small></span><span>Track ▸</span></button>`;
+ return h;
+}
+
+function cart(){
+ const d=S.inCart, open=S.stage===0;
+ return `<div class="bar"><button class="bk" data-go="home" aria-label="Back">‹</button><div><h3>${esc(d.kit)}</h3><p>Campus Menu · Lunch slot</p></div></div>
+ <div class="grey">
+ <div class="box"><div class="item"><div class="mini">${food(d.id)}</div><div><span class="vg ${d.veg?'':'nv'}"></span><h4>${esc(d.name)}</h4><p>₹${d.price}</p></div><span class="q">− 1 +</span><span class="amt">₹${d.price}</span></div></div>
+ <div class="save">🎉 You save ₹${25+(d.mrp-d.price)} on this order</div>
+ <div class="box">
+  <div class="row"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" fill="#FC8019"/></svg></div><div><h4>Pickup at Main Canteen Hub</h4><p>Counter 2, Academic Block · show OTP</p></div></div>
+  <div class="hr"></div>
+  <div class="row"><div class="ic"><svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#FC8019" stroke-width="2.4"/><path d="M12 7v5l3 2" stroke="#FC8019" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div><div><h4>Ready by 12:40 PM</h4><p>Before the lunch bell · order closes in <b id="cd2">${fmt(S.cut)}</b></p></div></div>
+ </div>
+ <div class="box bill"><h4>Bill details</h4>
+  <div class="bl"><span>Item total</span><span><s>₹${d.mrp}</s>₹${d.price}</span></div>
+  <div class="bl"><span>Delivery fee · campus batch</span><span><s>₹25</s><span class="fr">FREE</span></span></div>
+  <div class="bl"><span>Platform fee</span><span class="fr">FREE</span></div>
+  <div class="bl t"><span>To pay</span><span>₹${d.price}</span></div></div>
+ </div>
+ <div class="paybar"><div class="u">PAY USING<b>UPI ▾</b></div><button class="paybtn" data-pay ${open?'':'disabled'}><span>₹${d.price}<small style="display:block;font-size:11px;font-weight:600;opacity:.9">TOTAL</small></span><span style="align-self:center">${open?'Place Order ▸':'Cutoff passed'}</span></button></div>`;
+}
+
+function mapSVG(){
+ const pos=[[70,70],[70,70],[70,70],[205,120],[318,178]][S.stage];
+ return `<svg viewBox="0 0 368 250" aria-label="Map from kitchen to canteen hub">
+ <rect width="368" height="250" fill="#EAF2E4"/>
+ <path d="M0 140 L368 100" stroke="#fff" stroke-width="18"/><path d="M150 0 L210 250" stroke="#fff" stroke-width="14"/><path d="M0 40 L368 60" stroke="#fff" stroke-width="10"/>
+ <rect x="250" y="150" width="96" height="70" rx="10" fill="#D7E6CF"/><rect x="262" y="160" width="30" height="22" rx="4" fill="#C3D8B8"/><rect x="300" y="160" width="34" height="22" rx="4" fill="#C3D8B8"/>
+ <text x="298" y="210" font-size="10" font-family="Arial" font-weight="700" fill="#4E6B45" text-anchor="middle">AMRITA CAMPUS</text>
+ <circle cx="110" cy="200" r="22" fill="#CFE3F2"/>
+ <path d="M70 70 C 120 80, 160 110, 205 120 S 290 150, 318 178" stroke="#02060C" stroke-width="3" stroke-dasharray="7 6" fill="none"/>
+ <g><circle cx="70" cy="70" r="16" fill="#fff" stroke="#FC8019" stroke-width="3"/><path d="M63 70h14M66 64v12M74 64v12" stroke="#FC8019" stroke-width="2.4"/></g>
+ <g><circle cx="318" cy="178" r="16" fill="#1BA672"/><path d="M311 179l7-6 7 6v6h-14z" fill="#fff"/></g>
+ <g class="rider" style="transform:translate(${pos[0]-18}px,${pos[1]-34}px)"><rect width="36" height="26" rx="8" fill="#FC8019"/><circle cx="10" cy="26" r="4" fill="#02060C"/><circle cx="26" cy="26" r="4" fill="#02060C"/><path d="M8 13h20" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>
+ </svg>`;
+}
+
+function track(){
+ const st=S.stage, me=S.orders.find(o=>o.me), d=S.dishes[S.my.id];
+ const eta=['Lunch at 12:40 PM','Lunch at 12:40 PM','Lunch at 12:40 PM','Arriving at hub by 12:30 PM','Pickup 12:40 – 1:10 PM'][st];
+ const sub=i=>i===1?`${tot()} meals confirmed`:i===2?`${d.n} ${d.name} being cooked`:i===3?`${tot()} meals in one trip`:STG[i].s;
+ let h=`<div class="mapw">${mapSVG()}<button class="mback" data-go="home" aria-label="Back">‹</button></div>
+ <div class="tcard"><span class="tag ${st<4?'or':''}">${me.done?'✓ Collected':st===4?'● Ready for pickup':'● '+STG[st].n}</span>
+ <h2>${me.done?'Enjoy your lunch!':STG[st].h}</h2><p class="eta">${eta} · Order ${me.id}</p>
+ <div class="seg" aria-hidden="true">${STG.map((_,i)=>`<i class="${i<st||(st===4)?'d':i===st?'n':''}"></i>`).join('')}</div>`;
+ if(st===4&&!me.done) h+=`<div class="otp"><p>Show this OTP at hub counter 2</p><div class="dg">${MYOTP.split('').map(c=>`<span>${c}</span>`).join('')}</div><p>${esc(d.name)} · ${esc(d.kit)}</p></div>`;
+ if(me.done) h+=`<div class="ok">✓ Picked up in under a minute</div><button class="cta" data-go="rate">Rate your meal</button>`;
+ h+=`<ul class="tl">${STG.map((s,i)=>{const c=i<st||(st===4&&i===4)?'d':i===st?'n':'';return `<li class="${c}"><span class="c">${c==='d'?'✓':''}</span><div><b>${s.n}</b><small>${sub(i)}</small></div></li>`}).join('')}</ul>`;
+ if(st<4) h+=batchHTML();
+ return h+'</div>';
+}
+
+function rate(){
+ const t=tot(),d=S.dishes[S.my.id];
+ const star=(n)=>`<button data-star="${n}" aria-label="${n} star${n>1?'s':''}"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.7-5.4 4.8 1.6 7.1L12 17.6 5.6 21.2l1.6-7.1L1.8 9.3 9 8.6z" fill="${n<=S.rating?'#FC8019':'#E9E9EB'}"/></svg></button>`;
+ return `<div class="bar"><button class="bk" data-go="home" aria-label="Back">‹</button><div><h3>Rate your lunch</h3><p>${esc(d.kit)}</p></div></div>
+ <div style="padding:18px 16px"><div class="item"><div class="mini" style="width:64px;height:64px">${food(d.id)}</div><div><h4>${esc(d.name)}</h4><p>Order ${S.orders.find(o=>o.me).id} · picked up</p></div></div>
+ <div class="stars">${[1,2,3,4,5].map(star).join('')}</div>
+ <p style="text-align:center;font-size:13px;color:var(--mute);font-weight:600">${S.rating?'Thanks! Your rating helps choose next week’s kitchens.':'Kitchens rated below 3.8 rotate out of Campus Menu'}</p>
+ ${t>=BONUS?`<div class="cash"><svg width="40" height="40" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fff"/><text x="12" y="16.5" font-size="12" font-family="Arial" font-weight="800" text-anchor="middle" fill="#FC8019">₹</text></svg><div><b>₹10 Swiggy cash</b><span>Your slot hit ${t} orders. Credited to your wallet.</span></div></div>`
+ :`<div class="closed" style="margin:14px 0 0">This slot ended at ${t} orders, short of ${BONUS}. No bonus this time.</div>`}
+ <button class="cta g" data-go="home">Back to Campus Menu</button></div>`;
+}
+
+function kitchen(){
+ const st=S.stage,t=tot(),mx=Math.max(...S.dishes.map(d=>d.n));
+ const btn=st===0?['Lock cutoff now (demo)',1]:st===1?['Start cooking',1]:st===2?['Hand batch to rider',1]:['Batch handed to rider ✓',0];
+ return `<div class="ph"><div><h2>Kitchen partner · Lunch slot</h2><p>4 partner kitchens · 12:15 PM rider pickup</p></div><span class="live ${st===0?'or':''}">● ${STG[st].n}</span></div>
+ <div class="kp"><div class="k hot"><b>${t}</b><span>${st===0?'orders so far':'meals to cook'}</span></div><div class="k"><b id="kcd">${st===0?fmt(S.cut):'Locked'}</b><span>cutoff 10:00 AM</span></div><div class="k"><b>0</b><span>meals wasted</span></div></div>
+ <div class="ql">${S.dishes.map(d=>`<div class="qr ${S.my&&S.my.id===d.id?'me':''}"><div class="mini">${food(d.id)}</div><div><h4>${esc(d.name)}</h4><p>${esc(d.kit)}</p><div class="qbar"><i style="width:${d.n/mx*100}%"></i></div></div><span class="n">${d.n}</span></div>`).join('')}</div>
+ <button class="act" data-adv ${btn[1]?'':'disabled'}>${btn[0]}</button>`;
+}
+
+function hub(){
+ const st=S.stage,done=S.orders.filter(o=>o.done).length;
+ let h=`<div class="ph"><div><h2>Canteen hub · Counter 2</h2><p>Main Canteen · earns ₹3 per handoff</p></div><span class="live ${st<4?'or':''}">● ${st<3?'Waiting for batch':st===3?'Rider on the way':'Batch at counter'}</span></div>
+ <div class="kp"><div class="k"><b>${st>=4?S.orders.length:0}</b><span>meals at counter</span></div><div class="k"><b>${done}</b><span>collected</span></div><div class="k hot"><b>₹${S.fee}</b><span>earned today</span></div></div>`;
+ if(st<3) h+=`<div class="wait">The lunch batch arrives by 12:30 PM. No riders enter the campus.</div>`;
+ else if(st===3) h+=`<div class="wait">One rider is bringing ${tot()} meals in a single trip.</div><button class="act" data-adv>Mark batch received</button>`;
+ else h+=`<div class="oin"><input id="otp" inputmode="numeric" maxlength="4" placeholder="OTP" aria-label="Student OTP"><button data-hand>Hand over</button></div><p class="msg" id="hmsg" aria-live="polite"></p>
+ <div class="ol">${[...S.orders].sort((a,b)=>(b.me-a.me)||(a.done-b.done)).map(o=>`<div class="or ${o.me?'me':''}"><span><b>${o.id}</b>${esc(S.dishes[o.dish].name)}${o.me?' · you':''}</span><span class="st ${o.done?'y':''}">${o.done?'Collected':'Waiting'}</span></div>`).join('')}</div>`;
+ return h;
+}
+
+function render(){
+ stages();
+ const v=$('view'), top=v.scrollTop, same=v.dataset.scr===S.scr;
+ v.innerHTML=({home,cart,track,rate})[S.scr]();
+ v.dataset.scr=S.scr; v.scrollTop=same?top:0;
+ $('nav').innerHTML=navHTML(); $('nav').style.display=(S.scr==='home')?'flex':'none';
+ $('kit').innerHTML=kitchen(); $('hub').innerHTML=hub(); tab(S.tab);
+}
+function tab(t){S.tab=t;$('kit').classList.toggle('hide',t!=='k');$('hub').classList.toggle('hide',t!=='h');$('tK').setAttribute('aria-selected',t==='k');$('tH').setAttribute('aria-selected',t==='h')}
+function advance(){if(S.stage>=4)return;S.stage++;if(S.stage===1){S.cut=0;if(!S.my&&S.scr==='cart')S.scr='home';}if(S.stage===3)S.tab='h';render()}
+function place(){if(S.stage>0||S.my)return;const d=S.inCart;d.n++;S.my=d;S.orders.push(mk(S.orders.length+1,d.id,true));S.scr='track';render()}
+function friends(){if(S.stage>0)return;for(let k=0;k<6;k++){const d=S.dishes[k%4];d.n++;S.orders.push(mk(S.orders.length+1,d.id,false))}render()}
+function hand(){
+ const v=$('otp').value.trim(),o=S.orders.find(x=>x.otp===v&&!x.done);
+ if(!o){const m=$('hmsg');m.textContent='No waiting order with that OTP';m.style.color='var(--red)';return}
+ o.done=true;S.fee+=3;render();const m=$('hmsg');m.textContent='✓ '+o.id+' handed over · ₹3 earned';m.style.color='var(--grD)';
+}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.add){S.inCart=S.dishes[+b.dataset.add];render()}
+ else if(b.dataset.go){S.scr=b.dataset.go;render()}
+ else if(b.dataset.vote){S.votes[+b.dataset.vote].v++;S.voted=+b.dataset.vote;render()}
+ else if('pay' in b.dataset)place();
+ else if('adv' in b.dataset)advance();
+ else if('hand' in b.dataset)hand();
+ else if(b.dataset.star){S.rating=+b.dataset.star;render()}
+ else if(b.id==='tK')tab('k');else if(b.id==='tH')tab('h');
+ else if(b.id==='bNext')advance();else if(b.id==='bFr')friends();else if(b.id==='bRe'){fresh();render()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='otp')hand()});
+
+const ticker=setInterval(()=>{if(S.stage===0&&S.cut>0){S.cut--;if(S.cut===0){advance();return}
+ ['cd','cd2','kcd'].forEach(id=>{const el=$(id);if(el)el.textContent=fmt(S.cut)})}},1000);
+
+fresh();render();
+}
+</script>
+</body>
+</html>
